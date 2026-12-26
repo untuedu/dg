@@ -1,0 +1,108 @@
+@startuml UseCase_DG_Auction
+' DG Auction House — Use Case diagram
+' Source: frontend/src/App.jsx and backend/auction/src/main/java/org/auction/api
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #F4F8FC
+  BorderColor #286090
+  ArrowColor #52677F
+  FontColor #243447
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #17365D
+  FontColor #17365D
+}
+skinparam note {
+  BackgroundColor #FFF4D6
+  BorderColor #C58A1B
+  FontColor #493A17
+}
+
+actor "Người truy cập" as Visitor
+actor "Khách\n(chưa đăng nhập)" as Guest
+actor "Tài khoản\nđã đăng nhập" as Member
+actor "BIDDER" as Bidder
+actor "AUCTIONEER" as Auctioneer
+actor "ADMIN" as Admin
+
+Visitor <|-- Guest
+Visitor <|-- Member
+Member <|-- Bidder
+Member <|-- Auctioneer
+Member <|-- Admin
+
+rectangle "DG — HỆ THỐNG ĐẤU GIÁ TRỰC TUYẾN" {
+  usecase "Xem tổng quan" as UC_Dashboard
+  usecase "Khám phá phiên\n(tìm kiếm, lọc, sắp xếp)" as UC_Explore
+  usecase "Xem chi tiết phiên" as UC_Detail
+  usecase "Xem lịch sử trả giá\nvà biểu đồ giá" as UC_ChartHistory
+  usecase "Xem kết quả đấu giá" as UC_Results
+
+  usecase "Đăng ký tài khoản" as UC_Register
+  usecase "Đăng nhập" as UC_Login
+  usecase "Xem hồ sơ tài khoản" as UC_Profile
+  usecase "Đăng xuất" as UC_Logout
+
+  usecase "Đặt giá" as UC_Bid
+  usecase "Kiểm tra trạng thái phiên,\nquyền và bước giá" as UC_ValidateBid
+  usecase "Xem lịch sử trả giá\ncủa tôi" as UC_MyHistory
+  usecase "Theo dõi phiên\nđã tham gia" as UC_MyAssets
+  usecase "Xem thông báo hoạt động" as UC_Notifications
+
+  usecase "Tạo phiên đấu giá" as UC_CreateAuction
+  usecase "Quản lý phiên\ndo tôi đăng" as UC_MyAuctions
+  usecase "Xem lượt trả giá\ntrên phiên của tôi" as UC_SellerBids
+
+  usecase "Quản lý người dùng,\ntrạng thái và vai trò" as UC_ManageUsers
+  usecase "Quản lý danh mục" as UC_ManageCategories
+  usecase "Quản lý toàn bộ phiên" as UC_ManageAuctions
+  usecase "Xem toàn bộ lượt trả giá" as UC_AllBids
+}
+
+Visitor --> UC_Dashboard
+Visitor --> UC_Explore
+Visitor --> UC_Detail
+Visitor --> UC_ChartHistory
+Visitor --> UC_Results
+Guest --> UC_Register
+Guest --> UC_Login
+Member --> UC_Profile
+Member --> UC_Logout
+
+Bidder --> UC_Bid
+Bidder --> UC_MyHistory
+Bidder --> UC_MyAssets
+Bidder --> UC_Notifications
+UC_Bid ..> UC_ValidateBid : <<include>>
+
+Auctioneer --> UC_CreateAuction
+Auctioneer --> UC_MyAuctions
+Auctioneer --> UC_SellerBids
+Admin --> UC_CreateAuction
+Admin --> UC_ManageUsers
+Admin --> UC_ManageCategories
+Admin --> UC_ManageAuctions
+Admin --> UC_AllBids
+Admin ..> UC_Bid : API only
+
+note right of UC_Register
+  Đăng ký công khai chỉ nhận vai trò
+  BIDDER hoặc AUCTIONEER.
+  ADMIN được quản trị viên cấp.
+end note
+
+note bottom of UC_Bid
+  Giao diện chỉ hiện thao tác đặt giá cho BIDDER.
+  API POST /api/auctions/{id}/bids cho phép BIDDER và ADMIN.
+  Backend kiểm tra phiên LIVE, thời gian, chủ phiên và giá tối thiểu.
+end note
+
+note bottom of UC_Notifications
+  Màn hình tổng hợp từ lịch sử trả giá hiện có;
+  không có dịch vụ push hoặc bảng notification riêng.
+end note
+@enduml
